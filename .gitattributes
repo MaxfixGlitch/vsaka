@@ -1,0 +1,6 @@
+# Бинарные исходники не пытаемся сравнивать построчно
+*.jpg binary
+*.webp binary
+*.png binary
+*.docx binary
+*.xlsx binary
