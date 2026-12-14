@@ -28,9 +28,20 @@ pdfmetrics.registerFont(TTFont('PSN', os.path.join(FONTS, 'PTSansNarrow-Regular.
 pdfmetrics.registerFont(TTFont('PSN-Bold', os.path.join(FONTS, 'PTSansNarrow-Bold.ttf')))
 pdfmetrics.registerFont(TTFont('PSN-B', os.path.join(FONTS, 'PTSansNarrow-Bold.ttf')))
 
-# вариант с вписанными данными студента: python3 build_задание.py --fill
+# python3 build_задание.py                 -> чистый бланк (пустые линии, без подписей)
+# python3 build_задание.py --fill           -> с данными студента, без подписей
+# python3 build_задание.py --sign           -> с подписями из скана + пустые данные
+# python3 build_задание.py --fill --sign    -> с данными студента и подписями
 FILL = '--fill' in sys.argv
-OUT = os.path.join(HERE, '..', 'Задание_ПМ.03_печать_заполненное.pdf' if FILL else 'Задание_ПМ.03_печать.pdf')
+SIGN = '--sign' in sys.argv
+if FILL and SIGN:
+    OUT = os.path.join(HERE, '..', 'Задание_ПМ.03_печать_подписанное.pdf')
+elif FILL:
+    OUT = os.path.join(HERE, '..', 'Задание_ПМ.03_печать_заполненное.pdf')
+elif SIGN:
+    OUT = os.path.join(HERE, '..', 'Задание_ПМ.03_печать_подписи.pdf')
+else:
+    OUT = os.path.join(HERE, '..', 'Задание_ПМ.03_печать.pdf')
 
 STUDENT = 'Исаев Максим'
 PLACE_1 = 'ООО «Чудово РВС»'
@@ -235,7 +246,8 @@ line(LEFT + sw('протокол № 1 от ', 'TNR', BODY),
 
 # строка «_______________ А.М. Чернега»: подпись ложится НА линию
 line(col2, y - 0.10 * cm, col2 + 2.55 * cm, y - 0.10 * cm, 0.6)
-place('sig_chernega.png', left=col2 + 0.10 * cm, baseline=y - 0.12 * cm, w=2.05 * cm)
+if SIGN:
+    place('sig_chernega.png', left=col2 + 0.10 * cm, baseline=y - 0.12 * cm, w=2.05 * cm)
 text(col2 + 2.72 * cm, y, 'А.М. Чернега', 'TNR', BODY)
 
 y -= LEAD
@@ -243,18 +255,21 @@ pre2 = 'Председатель:'
 text(LEFT, y, pre2, 'TNR', BODY)
 px = LEFT + sw(pre2, 'TNR', BODY) + 0.08 * cm
 line(px, y - 0.10 * cm, px + 3.85 * cm, y - 0.10 * cm, 0.6)
-place('sig_predsedatel.png', cx=px + 1.70 * cm, baseline=y - 0.20 * cm, h=0.72 * cm)
+if SIGN:
+    place('sig_predsedatel.png', cx=px + 1.70 * cm, baseline=y - 0.20 * cm, h=0.72 * cm)
 text(px + 3.95 * cm, y, 'Савинова М. А.', 'TNR', BODY)
 
 # дата утверждения — на той же строке справа
 text(col2, y, '“', 'TNR', BODY)
 q = col2 + sw('“', 'TNR', BODY) + 0.06 * cm
 line(q, y - 0.10 * cm, q + 1.22 * cm, y - 0.10 * cm, 0.6)
-place('date_08.png', left=q + 0.08 * cm, baseline=y - 0.11 * cm, h=0.52 * cm)
+if SIGN:
+    place('date_08.png', left=q + 0.08 * cm, baseline=y - 0.11 * cm, h=0.52 * cm)
 text(q + 1.28 * cm, y, '”', 'TNR', BODY)
 mq = q + 1.28 * cm + sw('”', 'TNR', BODY) + 0.14 * cm
 line(mq, y - 0.10 * cm, mq + 1.85 * cm, y - 0.10 * cm, 0.6)
-place('date_avgusta.png', left=mq + 0.10 * cm, baseline=y - 0.11 * cm, h=0.46 * cm)
+if SIGN:
+    place('date_avgusta.png', left=mq + 0.10 * cm, baseline=y - 0.11 * cm, h=0.46 * cm)
 text(mq + 1.92 * cm, y, '2026 г.', 'TNR', BODY)
 
 # СОГЛАСОВАНО
@@ -377,7 +392,7 @@ ty2 -= 0.44 * cm
 text(LEFT + half + 0.13 * cm, ty2, 'от колледжа', 'TNR', 11)
 xr2 = LEFT + half + 0.13 * cm + sw('от колледжа', 'TNR', 11) + 0.12 * cm
 line(xr2, ty2 - 0.09 * cm, LEFT + CW - 2.30 * cm, ty2 - 0.09 * cm, 0.6)
-text(LEFT + CW - 2.25 * cm, ty2, '/Алексеева Ю.В./', 'TNR', 11)
+text(LEFT + CW - 2.22 * cm, ty2, '/Алексеева Ю.В./', 'TNR', 11, align='right')
 
 # «Задание принял к исполнению»
 y = tbl_top - tbl_h - 0.42 * cm
